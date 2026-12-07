@@ -3,9 +3,9 @@
   Salta al contingut principal
 </a>
 
-<main class="app-container" id="contingut-principal">
+<div class="app-container">
   <header class="app-header">
-    <p class="eyebrow">EL MEU PROJECTE · EAC2</p>
+    <p class="eyebrow">EL MEU PROJECTE · EAC4</p>
 
     <h1>{{ appName }}</h1>
 
@@ -16,91 +16,62 @@
     </p>
   </header>
 
-  <section class="project-card" aria-labelledby="project-title">
-    <h2 id="project-title">Sobre el projecte</h2>
+  <nav class="menu-principal" aria-label="Navegació principal">
+    <a
+      routerLink="/cataleg"
+      routerLinkActive="actiu"
+      ariaCurrentWhenActive="page"
+    >
+      Catàleg
+    </a>
 
-    <dl class="project-data">
-      <div>
-        <dt>Aplicació</dt>
-        <dd>{{ appName }}</dd>
-      </div>
+    <a
+      routerLink="/historial"
+      routerLinkActive="actiu"
+      ariaCurrentWhenActive="page"
+    >
+      Historial
+    </a>
 
-      <div>
-        <dt>Autor</dt>
-        <dd>{{ studentName }}</dd>
-      </div>
+    <a
+      routerLink="/preferits"
+      routerLinkActive="actiu"
+      ariaCurrentWhenActive="page"
+    >
+      Preferits
+    </a>
 
-      <div>
-        <dt>Tecnologia</dt>
-        <dd>Angular i SCSS</dd>
-      </div>
+    <a
+      routerLink="/login"
+      routerLinkActive="actiu"
+      ariaCurrentWhenActive="page"
+    >
+      Inicia sessió
+    </a>
+  </nav>
 
-      <div>
-        <dt>Objectiu</dt>
-        <dd>Consultar i organitzar fàcilment els jocs de taula.</dd>
-      </div>
-    </dl>
+  @if (titolRuta()) {
+    <nav class="molles-pa" aria-label="Molles de pa">
+      <ol>
+        <li>
+          <a routerLink="/">Inici</a>
+        </li>
 
-    <p class="status">
-      Projecte base llest - hot reload verificat
-    </p>
-  </section>
+        <li aria-hidden="true">›</li>
 
-  <section class="cataleg" aria-labelledby="cataleg-title">
-    <h2 id="cataleg-title">Catàleg de jocs</h2>
+        <li aria-current="page">
+          {{ titolRuta() }}
+        </li>
+      </ol>
+    </nav>
+  }
 
-    @if (carregant) {
-      <p class="missatge-carrega" role="status">
-        Carregant els jocs de taula...
-      </p>
-    }
-
-    @if (errorCarrega) {
-      <div class="missatge-error" role="alert">
-        <p>{{ errorCarrega }}</p>
-
-        <button type="button" (click)="reintentar()">
-          Torna-ho a intentar
-        </button>
-      </div>
-    }
-
-    <p class="comptador-jocs" aria-live="polite">
-      Nombre de jocs: {{ jocsFiltrats.length }}
-    </p>
-
-    <app-formulari-filtres
-      [categories]="categories"
-      (filtresAplicats)="aplicarFiltres($event)"
-    />
-
-    <app-llista-jocs
-      [jocs]="jocsFiltrats"
-      (jocSeleccionat)="seleccionarJoc($event)"
-    />
-
-    @if (jocSeleccionat) {
-      <section class="detall-joc" aria-labelledby="detall-title">
-        <h2 id="detall-title">Detall del joc seleccionat</h2>
-        <h3>{{ jocSeleccionat.titol }}</h3>
-        <p>{{ jocSeleccionat.descripcio }}</p>
-        <p>Categoria: {{ jocSeleccionat.categoria }}</p>
-      </section>
-    }
-  </section>
-
-  <aside class="project-note">
-    <h2>Una nota sobre el projecte</h2>
-    <p>
-      Aquest és el punt de partida del projecte. A poc a poc, hi aniré
-      incorporant noves funcionalitats per fer més fàcil la consulta
-      i l'organització dels jocs.
-    </p>
-  </aside>
+  <main id="contingut-principal" tabindex="-1">
+    <router-outlet />
+  </main>
 
   <footer class="app-footer">
     <p>Projecte personal d'aprenentatge amb Angular.</p>
+    <p>{{ studentName }} · EAC4</p>
   </footer>
-</main>
-
-<router-outlet />
+</div>

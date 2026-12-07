@@ -41,80 +41,50 @@ h1 {
   line-height: 1.7;
 }
 
-.project-card {
-  padding: 1.75rem;
+/* Menú principal de navegació */
+.menu-principal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem;
   border: 1px solid #dce4ee;
   border-radius: 14px;
   background: #ffffff;
-  box-shadow: 0 4px 16px rgb(30 50 80 / 6%);
 }
 
-.project-card h2,
-.project-note h2 {
-  margin-top: 0;
+.menu-principal a {
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
   color: #183153;
-}
-
-.project-data {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  margin: 1.5rem 0;
-}
-
-.project-data div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid #edf0f5;
-}
-
-.project-data dt {
-  min-width: 110px;
-  color: #526176;
   font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s;
 }
 
-.project-data dd {
-  flex: 1;
-  margin: 0;
-}
-
-.status {
-  display: inline-block;
-  margin: 0.5rem 0 0;
-  padding: 0.65rem 1rem;
-  border-radius: 8px;
-  background: #e1f5e8;
-  color: #17683a;
-  font-weight: 700;
-}
-
-.project-note {
-  padding: 1.25rem 1.5rem;
-  border-left: 4px solid #5685c2;
-  border-radius: 8px;
+.menu-principal a:hover {
   background: #e8eef7;
-  line-height: 1.6;
 }
 
-.project-note p {
-  margin-bottom: 0;
+/* Identifica visualment la ruta activa */
+.menu-principal a.actiu {
+  background: #3566a8;
+  color: #ffffff;
+}
+
+.menu-principal a:focus-visible {
+  outline: 3px solid #2878b5;
+  outline-offset: 3px;
+}
+
+main {
+  min-height: 300px;
 }
 
 .app-footer {
-  padding-top: 0.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #dce4ee;
   color: #68778b;
   font-size: 0.85rem;
-}
-
-@media (min-width: 650px) {
-  .project-data {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 2rem;
-  }
 }
 
 /* Enllaç per saltar directament al contingut principal */
@@ -136,4 +106,46 @@ h1 {
   transform: translateY(0);
   outline: 3px solid #2878b5;
   outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .app-container {
+    padding: 1.5rem 0;
+  }
+
+  .menu-principal a {
+    flex: 1 1 35%;
+    text-align: center;
+  }
+}
+
+/* Molles de pa per indicar la ubicació actual */
+.molles-pa {
+  color: #526176;
+  font-size: 0.9rem;
+}
+
+.molles-pa ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.molles-pa a {
+  color: #3566a8;
+  text-decoration: underline;
+}
+
+.molles-pa a:focus-visible {
+  outline: 3px solid #2878b5;
+  outline-offset: 3px;
+}
+
+.molles-pa li[aria-current="page"] {
+  color: #183153;
+  font-weight: 700;
 }

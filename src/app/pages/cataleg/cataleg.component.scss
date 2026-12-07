@@ -1,0 +1,56 @@
+
+:host {
+  display: block;
+}
+
+.cataleg {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.cataleg h2 {
+  margin-top: 0;
+  color: #183153;
+}
+
+.comptador-jocs {
+  color: #526176;
+  font-weight: 700;
+}
+
+.missatge-carrega {
+  padding: 1rem;
+  border-radius: 8px;
+  background: #e8eef7;
+  color: #183153;
+}
+
+.missatge-error {
+  padding: 1rem;
+  border: 1px solid #e6b4b4;
+  border-radius: 8px;
+  background: #fce8e8;
+  color: #9c2525;
+}
+
+.missatge-error button {
+  padding: 0.6rem 1rem;
+  border: 0;
+  border-radius: 6px;
+  background: #9c2525;
+  color: #ffffff;
+  cursor: pointer;
+}
+
+.detall-joc {
+  padding: 1.5rem;
+  border: 1px solid #dce4ee;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+button:focus-visible {
+  outline: 3px solid #2878b5;
+  outline-offset: 3px;
+}
