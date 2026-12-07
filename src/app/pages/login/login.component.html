@@ -1,0 +1,73 @@
+
+<section class="login" aria-labelledby="login-title">
+  <h2 id="login-title">Inici de sessió</h2>
+
+  <div class="panell-login">
+    <p>Identifica't per accedir al teu espai personal.</p>
+
+    <form
+      [formGroup]="formulari"
+      (ngSubmit)="iniciarSessio()"
+    >
+      <div class="camp-formulari">
+        <label for="usuari">Nom d'usuari</label>
+
+        <input
+          id="usuari"
+          type="text"
+          formControlName="usuari"
+          placeholder="Introdueix el teu usuari"
+          autocomplete="username"
+          required
+        />
+
+        @if (
+          formulari.controls.usuari.invalid &&
+          formulari.controls.usuari.touched
+        ) {
+          <p class="error-camp">
+            El nom d'usuari és obligatori.
+          </p>
+        }
+      </div>
+
+      <div class="camp-formulari">
+        <label for="contrasenya">Contrasenya</label>
+
+        <input
+          id="contrasenya"
+          type="password"
+          formControlName="contrasenya"
+          placeholder="Introdueix la contrasenya"
+          autocomplete="current-password"
+          required
+        />
+
+        @if (
+          formulari.controls.contrasenya.invalid &&
+          formulari.controls.contrasenya.touched
+        ) {
+          <p class="error-camp">
+            La contrasenya és obligatòria.
+          </p>
+        }
+      </div>
+
+      @if (missatgeError()) {
+        <div class="missatge-error" role="alert">
+          {{ missatgeError() }}
+        </div>
+      }
+
+      <button type="submit">
+        Inicia sessió
+      </button>
+    </form>
+
+    <aside class="credencials-demo">
+      <h3>Credencials de demostració</h3>
+      <p>Usuari: <strong>jordi</strong></p>
+      <p>Contrasenya: <strong>ioc2026</strong></p>
+    </aside>
+  </div>
+</section>

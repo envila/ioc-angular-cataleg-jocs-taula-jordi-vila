@@ -1,5 +1,6 @@
 
 import { Routes } from '@angular/router';
+import { authGuard } from './guards/auth.guard';
 
 export const routes: Routes = [
   {
@@ -31,6 +32,7 @@ export const routes: Routes = [
   {
     path: 'preferits',
     title: 'Els meus preferits',
+    canActivate: [authGuard],
     loadComponent: () =>
       import('./pages/preferits/preferits.component')
         .then(m => m.Preferits)

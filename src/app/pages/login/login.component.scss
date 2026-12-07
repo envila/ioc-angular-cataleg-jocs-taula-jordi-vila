@@ -1,0 +1,120 @@
+
+:host {
+  display: block;
+}
+
+.login h2 {
+  margin-top: 0;
+  color: #183153;
+}
+
+// Contenidor principal del formulari.
+.panell-login {
+  max-width: 450px;
+  padding: 1.5rem;
+  border: 1px solid #dce4ee;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.panell-login > p {
+  margin-top: 0;
+  color: #526176;
+  line-height: 1.6;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+// Camps del formulari.
+.camp-formulari {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+label {
+  color: #183153;
+  font-weight: 700;
+}
+
+input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.8rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  color: #243247;
+  font-size: 1rem;
+}
+
+input.ng-invalid.ng-touched {
+  border-color: #9c2525;
+}
+
+// Botó d'inici de sessió.
+button {
+  padding: 0.85rem 1rem;
+  border: 0;
+  border-radius: 8px;
+  background: #3566a8;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #284f85;
+}
+
+// Indicadors de focus accessibles.
+input:focus-visible,
+button:focus-visible {
+  outline: 3px solid #2878b5;
+  outline-offset: 3px;
+}
+
+// Missatges de validació i autenticació.
+.error-camp {
+  margin: 0;
+  color: #9c2525;
+  font-size: 0.85rem;
+}
+
+.missatge-error {
+  padding: 1rem;
+  border: 1px solid #e6b4b4;
+  border-radius: 8px;
+  background: #fce8e8;
+  color: #9c2525;
+}
+
+// Informació de les credencials de demostració.
+.credencials-demo {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border-radius: 8px;
+  background: #e8eef7;
+  color: #183153;
+}
+
+.credencials-demo h3 {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+}
+
+.credencials-demo p {
+  margin: 0.4rem 0;
+  font-size: 0.9rem;
+}
+
+// Adaptació a dispositius mòbils.
+@media (max-width: 600px) {
+  .panell-login {
+    padding: 1rem;
+  }
+}
