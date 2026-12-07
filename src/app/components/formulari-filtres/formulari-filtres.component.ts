@@ -1,5 +1,14 @@
 
-import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  Output,
+  inject,
+  ChangeDetectorRef,
+  DestroyRef
+} from '@angular/core';
+
 import {
   AbstractControl,
   AsyncValidatorFn,
@@ -9,6 +18,7 @@ import {
   ValidationErrors,
   Validators
 } from '@angular/forms';
+
 import {
   Observable,
   catchError,
@@ -18,6 +28,7 @@ import {
   switchMap
 } from 'rxjs';
 
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { JocsTaulaService } from '../../services/jocs-taula.service';
 
 interface CriterisCerca {
@@ -33,6 +44,8 @@ interface CriterisCerca {
 })
 export class FormulariFiltres {
   private readonly jocsService = inject(JocsTaulaService);
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly clauHistorial = 'historial-cerques-jocs';
 
   @Input() categories: string[] = [];
@@ -74,8 +87,35 @@ export class FormulariFiltres {
     })
   });
 
+  // Recupera els criteris de cerca rebuts des de la ruta.
+  @Input()
+  set filtresInicials(criteris: CriterisCerca | null) {
+    if (!criteris) {
+      return;
+    }
+
+    const actuals = this.formulari.getRawValue();
+
+    if (
+      actuals.text !== criteris.text ||
+      actuals.categoria !== criteris.categoria
+    ) {
+      this.formulari.setValue({
+        text: criteris.text,
+        categoria: criteris.categoria
+      });
+    }
+  }
+
   constructor() {
     this.carregarHistorial();
+
+    // Actualitza la vista quan finalitza la validació asíncrona.
+    this.formulari.statusChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => {
+        this.cdr.markForCheck();
+      });
   }
 
   get campText(): FormControl<string> {
@@ -103,7 +143,10 @@ export class FormulariFiltres {
         );
       }
     } catch (error) {
-      console.error('Error en recuperar l’historial de cerques:', error);
+      console.error(
+        'Error en recuperar l’historial de cerques:',
+        error
+      );
       this.historialCerques = [];
     }
   }
@@ -131,7 +174,10 @@ export class FormulariFiltres {
         JSON.stringify(this.historialCerques)
       );
     } catch (error) {
-      console.error('Error en desar l’historial de cerques:', error);
+      console.error(
+        'Error en desar l’historial de cerques:',
+        error
+      );
     }
   }
 

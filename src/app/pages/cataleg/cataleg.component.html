@@ -1,5 +1,6 @@
 
 <section class="cataleg" aria-labelledby="cataleg-title">
+
   <h2 id="cataleg-title">Catàleg de jocs</h2>
 
   @if (carregant) {
@@ -24,6 +25,7 @@
 
   <app-formulari-filtres
     [categories]="categories"
+    [filtresInicials]="filtresActuals"
     (filtresAplicats)="aplicarFiltres($event)"
   />
 
@@ -32,12 +34,4 @@
     (jocSeleccionat)="seleccionarJoc($event)"
   />
 
-  @if (jocSeleccionat) {
-    <section class="detall-joc" aria-labelledby="detall-title">
-      <h2 id="detall-title">Detall del joc seleccionat</h2>
-      <h3>{{ jocSeleccionat.titol }}</h3>
-      <p>{{ jocSeleccionat.descripcio }}</p>
-      <p>Categoria: {{ jocSeleccionat.categoria }}</p>
-    </section>
-  }
 </section>

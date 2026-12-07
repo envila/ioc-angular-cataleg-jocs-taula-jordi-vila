@@ -22,6 +22,15 @@ export class JocsTaulaService {
     );
   }
 
+  // Obté un joc concret a partir del seu identificador.
+  obtenirJocPerId(id: string | number): Observable<JocTaula> {
+    return this.http
+      .get<JocTaulaApi>(`${this.url}/${encodeURIComponent(id)}`)
+      .pipe(
+        map((joc) => adaptarJocTaula(joc))
+      );
+  }
+
   // Cerca jocs segons el text i la categoria indicats.
   cercarJocs(text: string, categoria: string): Observable<JocTaula[]> {
     return this.obtenirJocs().pipe(

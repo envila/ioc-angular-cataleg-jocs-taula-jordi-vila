@@ -4,18 +4,22 @@ import {
   OnInit,
   OnDestroy,
   inject,
-  ChangeDetectorRef
+  ChangeDetectorRef,
+  DestroyRef
 } from '@angular/core';
+
+import { ActivatedRoute, Router } from '@angular/router';
 
 import {
   Subject,
-  Subscription,
   debounceTime,
   switchMap,
   tap,
   catchError,
   of
 } from 'rxjs';
+
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { JocTaula } from '../../models/joc-taula.model';
 import { JocsTaulaService } from '../../services/jocs-taula.service';
@@ -36,53 +40,84 @@ interface CriterisCerca {
 export class Cataleg implements OnInit, OnDestroy {
   private readonly jocsService = inject(JocsTaulaService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly router = inject(Router);
+  private readonly ruta = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly cerques$ = new Subject<CriterisCerca>();
-  private subscripcioCerca?: Subscription;
-
-  private ultimsCriteris: CriterisCerca | null = null;
 
   public jocs: JocTaula[] = [];
   public jocsFiltrats: JocTaula[] = [];
   public categories: string[] = [];
-  public jocSeleccionat: JocTaula | null = null;
-
   public carregant = false;
   public errorCarrega = '';
 
+  public filtresActuals: CriterisCerca = {
+    text: '',
+    categoria: ''
+  };
+
   ngOnInit(): void {
     this.configurarCerca();
-    this.carregarJocs();
+    this.configurarParametres();
+  }
+
+  // Recupera els criteris de cerca des dels queryParams.
+  private configurarParametres(): void {
+    this.ruta.queryParamMap
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((parametres) => {
+        this.filtresActuals = {
+          text: parametres.get('text') ?? '',
+          categoria: parametres.get('categoria') ?? ''
+        };
+
+        this.cerques$.next(this.filtresActuals);
+        this.cdr.markForCheck();
+      });
   }
 
   // Configura la cerca reactiva i gestiona els errors HTTP.
   private configurarCerca(): void {
-    this.subscripcioCerca = this.cerques$
+    this.cerques$
       .pipe(
-        debounceTime(300),
         tap(() => {
           this.carregant = true;
           this.errorCarrega = '';
           this.cdr.markForCheck();
         }),
+        debounceTime(300),
         switchMap((criteris) =>
-          this.jocsService.cercarJocs(
-            criteris.text,
-            criteris.categoria
-          ).pipe(
+          this.jocsService.obtenirJocs().pipe(
+            tap((jocs) => {
+              this.jocs = jocs;
+
+              this.categories = [
+                ...new Set(jocs.map((joc) => joc.categoria))
+              ];
+            }),
+            switchMap((jocs) => {
+              if (!criteris.text && !criteris.categoria) {
+                return of(jocs);
+              }
+
+              return this.jocsService.cercarJocs(
+                criteris.text,
+                criteris.categoria
+              );
+            }),
             catchError(() => {
               this.errorCarrega =
-                'No s’ha pogut completar la cerca. Torna-ho a intentar.';
-
+                'No s’han pogut carregar els jocs de taula.';
               return of(null);
             })
           )
-        )
+        ),
+        takeUntilDestroyed(this.destroyRef)
       )
       .subscribe((jocs) => {
         if (jocs !== null) {
-          this.jocsFiltrats = jocs;
-          this.jocSeleccionat = null;
+          this.jocsFiltrats = [...jocs];
         }
 
         this.carregant = false;
@@ -90,60 +125,34 @@ export class Cataleg implements OnInit, OnDestroy {
       });
   }
 
-  // Carrega el catàleg inicial des de l'API.
-  carregarJocs(): void {
-    this.carregant = true;
-    this.errorCarrega = '';
-    this.cdr.markForCheck();
-
-    this.jocsService.obtenirJocs().subscribe({
-      next: (jocs) => {
-        this.jocs = jocs;
-        this.jocsFiltrats = [...jocs];
-
-        this.categories = [
-          ...new Set(jocs.map((joc) => joc.categoria))
-        ];
-
-        this.jocSeleccionat = null;
-        this.carregant = false;
-
-        // Actualitza la vista després de rebre les dades.
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.errorCarrega =
-          'No s’han pogut carregar els jocs de taula.';
-
-        this.carregant = false;
-        this.cdr.markForCheck();
+  // Actualitza els paràmetres de cerca de la URL.
+  aplicarFiltres(filtres: CriterisCerca): void {
+    this.router.navigate([], {
+      relativeTo: this.ruta,
+      queryParams: {
+        text: filtres.text || null,
+        categoria: filtres.categoria || null
       }
     });
   }
 
-  // Desa els criteris i inicia una cerca.
-  aplicarFiltres(filtres: CriterisCerca): void {
-    this.ultimsCriteris = { ...filtres };
-    this.cerques$.next(filtres);
-  }
-
-  // Repeteix la darrera cerca o la càrrega inicial.
+  // Repeteix la cerca amb els criteris actuals.
   reintentar(): void {
-    if (this.ultimsCriteris !== null) {
-      this.cerques$.next({ ...this.ultimsCriteris });
-    } else {
-      this.carregarJocs();
-    }
+    this.cerques$.next({ ...this.filtresActuals });
   }
 
-  // Selecciona un joc per mostrar-ne els detalls.
+  // Navega al detall i conserva els criteris de cerca.
   seleccionarJoc(joc: JocTaula): void {
-    this.jocSeleccionat = joc;
+    this.router.navigate(['/jocs', joc.id], {
+      queryParams: {
+        text: this.filtresActuals.text || null,
+        categoria: this.filtresActuals.categoria || null
+      }
+    });
   }
 
   // Allibera els recursos del component.
   ngOnDestroy(): void {
-    this.subscripcioCerca?.unsubscribe();
     this.cerques$.complete();
   }
 }

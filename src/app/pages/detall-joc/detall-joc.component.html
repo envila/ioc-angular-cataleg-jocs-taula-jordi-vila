@@ -1,0 +1,89 @@
+
+<section class="detall-joc" aria-labelledby="detall-title">
+
+  <button
+    type="button"
+    class="boto-tornar"
+    (click)="tornarCataleg()"
+  >
+    ← Tornar al catàleg
+  </button>
+
+  <h2 id="detall-title">Detall del joc</h2>
+
+  @if (carregant()) {
+    <p role="status">Carregant les dades del joc...</p>
+  } @else if (errorCarrega()) {
+    <p class="missatge-error" role="alert">
+      {{ errorCarrega() }}
+    </p>
+  } @else if (joc(); as jocActual) {
+
+    <article class="fitxa-joc">
+
+      <div class="capcalera-joc">
+        <h3>{{ jocActual.titol }}</h3>
+
+        @if (jocActual.destacat) {
+          <span class="destacat">Destacat</span>
+        }
+      </div>
+
+      <nav class="pestanyes" aria-label="Informació del joc">
+
+        <button
+          type="button"
+          [class.activa]="pestanya() === 'informacio'"
+          [attr.aria-pressed]="pestanya() === 'informacio'"
+          (click)="canviarPestanya('informacio')"
+        >
+          Informació
+        </button>
+
+        <button
+          type="button"
+          [class.activa]="pestanya() === 'fitxa'"
+          [attr.aria-pressed]="pestanya() === 'fitxa'"
+          (click)="canviarPestanya('fitxa')"
+        >
+          Fitxa tècnica
+        </button>
+
+      </nav>
+
+      @if (pestanya() === 'informacio') {
+        <section class="contingut-pestanya">
+          <h4>Descripció</h4>
+          <p>{{ jocActual.descripcio }}</p>
+
+          <p>
+            <strong>Categoria:</strong>
+            {{ jocActual.categoria }}
+          </p>
+        </section>
+      } @else {
+        <section class="contingut-pestanya">
+          <h4>Característiques del joc</h4>
+
+          <dl>
+            <dt>Identificador</dt>
+            <dd>{{ jocActual.id }}</dd>
+
+            <dt>Categoria</dt>
+            <dd>{{ jocActual.categoria }}</dd>
+
+            <dt>Durada</dt>
+            <dd>{{ jocActual.duradaMinuts }} minuts</dd>
+
+            <dt>Data de publicació</dt>
+            <dd>
+              {{ jocActual.dataPublicacio | date:'dd/MM/yyyy' }}
+            </dd>
+          </dl>
+        </section>
+      }
+
+    </article>
+  }
+
+</section>
