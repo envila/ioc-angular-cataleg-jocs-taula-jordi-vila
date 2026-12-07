@@ -9,18 +9,11 @@ export const routes: Routes = [
     pathMatch: 'full'
   },
   {
-    path: 'cataleg',
-    title: 'Catàleg de jocs',
-    loadComponent: () =>
-      import('./pages/cataleg/cataleg.component')
-        .then(m => m.Cataleg)
-  },
-  {
-    path: 'jocs/:id',
-    title: 'Detall del joc',
-    loadComponent: () =>
-      import('./pages/detall-joc/detall-joc.component')
-        .then(m => m.DetallJoc)
+    path: '',
+    // Càrrega diferida de les rutes de la secció del catàleg.
+    loadChildren: () =>
+      import('./features/cataleg/cataleg.routes')
+        .then(m => m.catalegRoutes)
   },
   {
     path: 'historial',
