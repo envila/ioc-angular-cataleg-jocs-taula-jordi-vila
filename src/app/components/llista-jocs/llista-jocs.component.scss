@@ -1,12 +1,26 @@
+
 .llista-jocs {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 1.25rem;
-  align-items: stretch;
+  display: block;
+  width: 100%;
+}
+
+/* Àrea visible de la llista virtualitzada */
+.viewport-jocs {
+  width: 100%;
+  height: 520px;
+  border: 1px solid #dce3e8;
+  border-radius: 12px;
+  background-color: #f3f6fa;
+}
+
+/* Alçada fixa de cada element virtual */
+.element-virtual {
+  box-sizing: border-box;
+  height: 260px;
+  padding: 8px 12px 12px;
 }
 
 .missatge-buit {
-  grid-column: 1 / -1;
   padding: 2rem;
   border: 1px dashed #9aaab5;
   border-radius: 12px;
@@ -18,6 +32,7 @@
 .boto-targeta {
   display: block;
   width: 100%;
+  height: 100%;
   padding: 0;
   border: 0;
   border-radius: 12px;
@@ -28,7 +43,18 @@
   cursor: pointer;
 }
 
-.boto-targeta:focus-visible {
+.boto-targeta:focus-visible,
+.viewport-jocs:focus-visible {
   outline: 3px solid #2878b5;
-  outline-offset: 4px;
+  outline-offset: -3px;
+}
+
+@media (max-width: 600px) {
+  .viewport-jocs {
+    height: 520px;
+  }
+
+  .element-virtual {
+    padding: 6px 8px 10px;
+  }
 }

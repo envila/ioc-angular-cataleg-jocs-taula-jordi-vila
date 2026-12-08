@@ -1,10 +1,18 @@
+
+:host {
+  display: block;
+  height: 100%;
+}
+
 .targeta-joc {
+  box-sizing: border-box;
   height: 100%;
   padding: 1.25rem;
   border: 1px solid #dce3e8;
   border-radius: 12px;
   background-color: #ffffff;
   box-shadow: 0 2px 8px rgb(0 0 0 / 6%);
+  overflow: hidden;
 }
 
 .capcalera-targeta {
@@ -33,6 +41,12 @@ h3 {
 .descripcio {
   color: #52616b;
   line-height: 1.5;
+
+  /* Limita el text per mantenir l'alçada de la targeta. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .dades-joc {
@@ -50,4 +64,15 @@ h3 {
   background-color: #e8f1f8;
   color: #174b70;
   font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .targeta-joc {
+    padding: 0.85rem;
+  }
+
+  .dades-joc {
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
 }

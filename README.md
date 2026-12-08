@@ -11,17 +11,21 @@ Permet visualitzar jocs, consultar-ne les característiques, seleccionar-ne un p
 
 El projecte utilitza components standalone, formularis reactius, serveis HTTP, RxJS i una API REST local amb JSON Server.
 
+També incorpora navegació entre pàgines, rutes parametritzades, autenticació simulada, protecció de rutes, càrrega diferida i tècniques d'optimització del rendiment.
+
 ## Tecnologies i versions
 
 - Node.js: 24.21.0
 - npm: 11.19.0
 - Angular: 22.2.3
 - Angular CLI: 22.2.5
+- Angular CDK: 22.3.2
 - TypeScript: 6.0.3
 - Git: 2.56.0.windows.2
 - JSON Server
 - RxJS
 - SCSS
+- Vitest
 
 ## Instal·lació
 
@@ -57,6 +61,12 @@ En un segon terminal:
 npm start
 ```
 
+També es pot executar mitjançant:
+
+```bash
+npx ng serve
+```
+
 L'aplicació estarà disponible a:
 
 http://localhost:4200/
@@ -67,15 +77,17 @@ Cal mantenir els dos servidors actius per consultar les dades de l'API.
 
 - `db.json`: base de dades local amb 12 jocs de taula.
 - `src/app/config/api.config.ts`: URL centralitzada de l'API.
-- `src/app/models/joc-taula-api.model.ts`: model de les dades externes.
-- `src/app/models/joc-taula.model.ts`: model intern de l'aplicació.
-- `src/app/adapters/joc-taula.adapter.ts`: adaptació de les dades de l'API.
-- `src/app/services/jocs-taula.service.ts`: comunicació HTTP amb JSON Server.
-- `src/app/components/llista-jocs/`: llista de jocs.
-- `src/app/components/targeta-joc/`: targeta individual de cada joc.
-- `src/app/components/etiqueta-categoria/`: etiqueta de categoria.
-- `src/app/components/formulari-filtres/`: formulari reactiu de cerca.
+- `src/app/models/`: models de dades interns i externs.
+- `src/app/adapters/`: adaptació de les dades de l'API.
+- `src/app/services/`: serveis HTTP i autenticació.
+- `src/app/components/`: components reutilitzables.
+- `src/app/pages/`: pàgines principals de l'aplicació.
+- `src/app/features/cataleg/`: configuració de les rutes de la secció del catàleg.
+- `src/app/guards/`: protecció de rutes.
+- `src/app/app.routes.ts`: configuració principal de les rutes.
+- `src/app/app.config.ts`: configuració global de l'aplicació.
 - `docs/models.md`: correspondència entre els models i explicació de l'adaptador.
+- `docs/navegacio.md`: arquitectura, navegació i decisions tècniques.
 - `evidencies/`: captures de les comprovacions realitzades.
 
 ## Funcionalitats implementades
@@ -95,6 +107,7 @@ Cal mantenir els dos servidors actius per consultar les dades de l'API.
 - Configuració centralitzada de la URL de l'API.
 - Servei Angular amb `HttpClient`.
 - Consulta de jocs mitjançant GET.
+- Consulta individual d'un joc mitjançant el seu identificador.
 - Creació de jocs mitjançant POST.
 - Separació entre el model extern i el model intern.
 - Adaptació de les dades rebudes de l'API.
@@ -115,6 +128,134 @@ Cal mantenir els dos servidors actius per consultar les dades de l'API.
 - Recuperació de cerques anteriors.
 - Gestió d'errors de lectura i escriptura de l'historial.
 
+### Navegació i rutes (EAC4)
+
+- Configuració del router amb `provideRouter`.
+- Menú principal amb quatre destinacions.
+- Indicació visual de la ruta activa amb `RouterLinkActive`.
+- Molles de pa dinàmiques.
+- Visualització del contingut mitjançant `RouterOutlet`.
+- Rutes parametritzades amb identificadors de jocs.
+- Recuperació dels paràmetres amb `ActivatedRoute`.
+- Navegació programàtica mitjançant `Router`.
+- Conservació dels filtres de cerca amb `queryParams`.
+- Selecció de pestanyes del detall mitjançant `queryParams`.
+- Redirecció de les rutes inexistents al catàleg.
+
+## Mapa de rutes
+
+| Ruta | Component o secció | Tipus |
+| --- | --- | --- |
+| `/` | Catàleg | Redirecció |
+| `/cataleg` | Cataleg | Lazy loading |
+| `/jocs/:id` | DetallJoc | Parametritzada i lazy |
+| `/historial` | Historial | Lazy loading |
+| `/preferits` | Preferits | Protegida i lazy |
+| `/login` | Login | Lazy loading |
+| `**` | Catàleg | Wildcard i redirecció |
+
+### Exemples de navegació
+
+Consulta del detall del joc Catan:
+
+http://localhost:4200/jocs/1
+
+Consulta de la fitxa tècnica:
+
+http://localhost:4200/jocs/1?tab=fitxa
+
+Cerca de jocs per nom:
+
+http://localhost:4200/cataleg?text=catan
+
+Els criteris de cerca es poden conservar durant la navegació entre el catàleg i el detall.
+
+## Autenticació i protecció de rutes
+
+L'aplicació incorpora un servei d'autenticació simulada mitjançant signals.
+
+La ruta `/preferits` està protegida amb un guard funcional de tipus `CanActivateFn`.
+
+Quan un usuari no autenticat intenta accedir a aquesta ruta, és redirigit a `/login` amb el paràmetre `returnUrl`.
+
+Després d'introduir les credencials correctes, l'usuari torna a la ruta sol·licitada inicialment.
+
+### Credencials de demostració
+
+- Usuari: `jordi`
+- Contrasenya: `ioc2026`
+
+El sistema permet mostrar errors de credencials incorrectes i tancar la sessió.
+
+L'autenticació és exclusivament educativa i no representa un sistema de seguretat real. L'estat de la sessió es conserva en memòria i es perd quan es recarrega completament l'aplicació.
+
+Les pàgines d'historial i preferits són seccions bàsiques de demostració de la navegació. L'historial funcional de cerques es troba al formulari del catàleg.
+
+## Lazy loading i arquitectura
+
+Les pàgines de l'aplicació es carreguen mitjançant `loadComponent`.
+
+La secció del catàleg disposa d'un fitxer de rutes independent:
+
+`src/app/features/cataleg/cataleg.routes.ts`
+
+Aquest fitxer es carrega mitjançant `loadChildren` des de la configuració principal del router.
+
+S'ha configurat l'estratègia `PreloadAllModules` mitjançant `withPreloading` al fitxer `app.config.ts`.
+
+Aquesta estratègia permet precarregar les rutes lazy en segon pla després de la navegació inicial.
+
+La documentació detallada de l'arquitectura es troba a `docs/navegacio.md`.
+
+## Optimització del rendiment (EAC4)
+
+### ChangeDetectionStrategy.OnPush
+
+S'ha configurat explícitament l'estratègia `OnPush` als components següents:
+
+- `LlistaJocs`
+- `TargetaJoc`
+- `FitxaTecnica`
+
+El component del catàleg genera noves referències dels arrays quan s'actualitzen els resultats de cerca.
+
+Aquesta gestió de les dades és compatible amb l'estratègia OnPush.
+
+### Angular CDK Virtual Scroll
+
+S'ha incorporat el mòdul `ScrollingModule` d'Angular CDK al component `LlistaJocs`.
+
+La llista utilitza:
+
+- `cdk-virtual-scroll-viewport`.
+- Directiva `cdkVirtualFor`.
+- Identificació dels elements mitjançant `trackBy`.
+- Alçada fixa de 260 píxels per element.
+- Àrea visible de 520 píxels.
+- Marges de renderització de 260 i 520 píxels.
+
+La virtualització permet renderitzar els elements visibles i un marge addicional, en lloc de mantenir tots els elements del catàleg renderitzats simultàniament.
+
+Les descripcions llargues es limiten visualment a tres línies a les targetes. La descripció completa continua disponible al detall del joc.
+
+### Càrrega diferida amb @defer
+
+S'ha creat el component standalone `FitxaTecnica` per separar les característiques tècniques del joc de la informació principal.
+
+El component es carrega mitjançant el bloc:
+
+```html
+@defer (when pestanya() === 'fitxa') {
+  <app-fitxa-tecnica [joc]="jocActual" />
+}
+```
+
+També s'han implementat els blocs `@placeholder`, `@loading` i `@error`.
+
+La fitxa tècnica es carrega quan l'usuari selecciona la pestanya corresponent o hi accedeix directament mitjançant el paràmetre `tab=fitxa`.
+
+La compilació de producció genera un chunk independent per a aquest component.
+
 ## Proves i compilació
 
 Per executar les proves automatitzades:
@@ -129,16 +270,49 @@ Per generar la compilació de producció:
 npm run build
 ```
 
-En la comprovació de la pràctica EAC3 s'han superat 6 proves automatitzades distribuïdes en 5 fitxers. La compilació de producció també s'ha completat correctament.
+### Resultats de les proves automatitzades
 
-S'han realitzat comprovacions manuals de les consultes HTTP, la creació de jocs, les validacions, la gestió d'errors i el funcionament de l'historial.
+Comprovació final del 8 de desembre de 2026:
+
+- Fitxers de proves superats: 5 de 5.
+- Proves automatitzades superades: 8 de 8.
+- Durada de les proves: 3,58 segons.
+
+També s'han superat 14 comprovacions funcionals manuals relacionades amb la virtualització del catàleg i la càrrega diferida de la fitxa tècnica.
+
+### Resultats de la compilació de producció
+
+Compilació realitzada el 8 de desembre de 2026:
+
+| Indicador | Resultat |
+| --- | --- |
+| Compilació | Correcta |
+| Mida inicial | 309,39 kB |
+| Transferència inicial estimada | 86,15 kB |
+| Nombre de lazy chunks | 9 |
+| Chunk del catàleg | 41,89 kB |
+| Chunk del detall | 5,58 kB |
+| Chunk de la fitxa tècnica | 1,18 kB |
+| Transferència estimada de la fitxa tècnica | 594 bytes |
+| Temps de compilació | 7,396 segons |
+
+La incorporació d'Angular CDK i dels mecanismes de càrrega diferida ha incrementat la mida inicial respecte a la compilació de l'exercici 4.
+
+No obstant això, la virtualització limita els elements renderitzats simultàniament i la càrrega diferida permet separar el contingut secundari en chunks independents.
+
+L'objectiu d'aquestes tècniques és millorar l'escalabilitat i la gestió dels recursos de l'aplicació. No s'han realitzat mesures específiques de rendiment en temps d'execució.
 
 ## Branques de treball
 
 - `ra1-setup`: configuració inicial del projecte (EAC1).
 - `ra2-components`: components i funcionalitats de l'EAC2.
 - `ra3-serveis`: serveis HTTP, API local i formularis reactius de l'EAC3.
+- `ra4-navegacio`: navegació, arquitectura i optimització de l'EAC4.
 
 ## Repositori
 
 https://github.com/envila/ioc-angular-cataleg-jocs-taula-jordi-vila
+
+## Branca de lliurament EAC4
+
+https://github.com/envila/ioc-angular-cataleg-jocs-taula-jordi-vila/tree/ra4-navegacio

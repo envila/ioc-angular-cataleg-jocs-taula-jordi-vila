@@ -84,13 +84,12 @@ button:hover {
   color: #183153;
 }
 
-dt {
-  font-weight: 700;
-  color: #526176;
-}
-
-dd {
-  margin: 0 0 1rem;
+/* Missatges durant la càrrega diferida. */
+.missatge-diferit {
+  padding: 1rem;
+  border-radius: 8px;
+  background: #e8eef7;
+  color: #183153;
 }
 
 .missatge-error {

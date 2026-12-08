@@ -11,16 +11,16 @@ import {
   Router
 } from '@angular/router';
 
-import { DatePipe } from '@angular/common';
 import { catchError, of, switchMap, tap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { JocTaula } from '../../models/joc-taula.model';
 import { JocsTaulaService } from '../../services/jocs-taula.service';
+import { FitxaTecnica } from '../../components/fitxa-tecnica/fitxa-tecnica.component';
 
 @Component({
   selector: 'app-detall-joc',
-  imports: [DatePipe],
+  imports: [FitxaTecnica],
   templateUrl: './detall-joc.component.html',
   styleUrl: './detall-joc.component.scss',
 })

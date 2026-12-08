@@ -1,16 +1,34 @@
+
 <section class="llista-jocs" aria-label="Catàleg de jocs de taula">
   @if (jocs.length > 0) {
-    @for (joc of jocs; track joc.id) {
-      <button
-        type="button"
-        class="boto-targeta"
-        [attr.aria-label]="'Selecciona el joc ' + joc.titol"
-        (click)="seleccionarJoc(joc)"
+
+    <!-- Llista virtualitzada amb Angular CDK -->
+    <cdk-virtual-scroll-viewport
+      class="viewport-jocs"
+      [itemSize]="260"
+      [minBufferPx]="260"
+      [maxBufferPx]="520"
+      tabindex="0"
+      aria-label="Llista virtualitzada de jocs"
+    >
+      <div
+        *cdkVirtualFor="let joc of jocs; trackBy: identificarJoc"
+        class="element-virtual"
       >
-        <app-targeta-joc [joc]="joc" />
-      </button>
-    }
+        <button
+          type="button"
+          class="boto-targeta"
+          [attr.aria-label]="'Selecciona el joc ' + joc.titol"
+          (click)="seleccionarJoc(joc)"
+        >
+          <app-targeta-joc [joc]="joc" />
+        </button>
+      </div>
+    </cdk-virtual-scroll-viewport>
+
   } @else {
-    <p class="missatge-buit">No s'han trobat jocs de taula.</p>
+    <p class="missatge-buit">
+      No s'han trobat jocs de taula.
+    </p>
   }
 </section>

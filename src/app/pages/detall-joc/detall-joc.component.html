@@ -62,25 +62,24 @@
           </p>
         </section>
       } @else {
-        <section class="contingut-pestanya">
-          <h4>Característiques del joc</h4>
 
-          <dl>
-            <dt>Identificador</dt>
-            <dd>{{ jocActual.id }}</dd>
+        <!-- Càrrega diferida de la fitxa tècnica del joc. -->
+        @defer (when pestanya() === 'fitxa') {
+          <app-fitxa-tecnica [joc]="jocActual" />
+        } @placeholder {
+          <p class="missatge-diferit">
+            Preparant la fitxa tècnica...
+          </p>
+        } @loading {
+          <p class="missatge-diferit" role="status">
+            Carregant la fitxa tècnica...
+          </p>
+        } @error {
+          <p class="missatge-error" role="alert">
+            No s'ha pogut carregar la fitxa tècnica.
+          </p>
+        }
 
-            <dt>Categoria</dt>
-            <dd>{{ jocActual.categoria }}</dd>
-
-            <dt>Durada</dt>
-            <dd>{{ jocActual.duradaMinuts }} minuts</dd>
-
-            <dt>Data de publicació</dt>
-            <dd>
-              {{ jocActual.dataPublicacio | date:'dd/MM/yyyy' }}
-            </dd>
-          </dl>
-        </section>
       }
 
     </article>
